@@ -42,6 +42,9 @@ The C and C++ bindings are still published as `temporal_capi`, but the names ins
 | C++ namespace | `temporal_rs::`             | `temporal::`             |
 | C++ includes  | `temporal_rs/PlainDate.hpp` | `temporal/PlainDate.hpp` |
 
+A special thank you to [@morugetsm](https://github.com/morugetsm), who donated the `temporal` name on
+crates.io and made the rename possible.
+
 ## API changes
 
 ### Parsing UTF-16
@@ -139,10 +142,7 @@ cargo update -p jiff-tzdb --precise 0.1.9
 
 ## Thank you
 
-A special thank you to [@morugetsm](https://github.com/morugetsm), who donated the `temporal` name on
-crates.io and made the rename possible.
-
-Thank you also to everyone who contributed code to this release:
+Thank you to everyone who contributed code to this release:
 
 - [@conao3](https://github.com/conao3) (first contribution!)
 - [@jasonwilliams](https://github.com/jasonwilliams)
