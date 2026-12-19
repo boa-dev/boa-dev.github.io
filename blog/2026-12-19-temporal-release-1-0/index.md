@@ -1,12 +1,12 @@
 ---
 layout: post
 tags: [post]
-title: "Temporal v0.3: temporal_rs is now temporal"
-description: "Temporal v0.3 is out, with a new crate name, UTF-16 parsing, faster ZonedDateTime getters and more accurate time zones"
+title: "Temporal v1.0: temporal_rs is now temporal"
+description: "Temporal v1.0 is out, with a new crate name, UTF-16 parsing, faster ZonedDateTime getters and more accurate time zones"
 authors: temporal-dev
 ---
 
-Version 0.3 of our Temporal library is out, and it has a new name: `temporal_rs` is now
+Version 1.0 of our Temporal library is out, and it has a new name: `temporal_rs` is now
 [`temporal`][crate]. The release also adds UTF-16 parsing, makes reading fields from a
 `ZonedDateTime` faster, and fixes a number of time zone bugs.
 
@@ -14,6 +14,11 @@ If you're new here, `temporal` is a calendar and time zone aware date/time libra
 on ECMAScript's [Temporal API][mdn]. It can be used from Rust directly, or embedded in a JavaScript
 engine through its C and C++ bindings. Our [first release post](../2025-09-24-temporal-release/index.md)
 covers the background and design.
+
+In that post, we said we would release 1.0 once Temporal was finished. The [proposal][proposal] is now
+complete and is due to be part of ECMAScript 2027. The library is also already used in production, and
+we're happy with the shape of its API. From now on, breaking changes to `temporal` will only come with a
+new major version.
 
 This post covers what has changed since v0.2.6. You can also read the [full list of changes][compare].
 
@@ -25,18 +30,18 @@ To upgrade, change the dependency in your `Cargo.toml`:
 
 ```diff
 - temporal_rs = "0.2"
-+ temporal = "0.3"
++ temporal = "1.0"
 ```
 
 Then replace `temporal_rs::` with `temporal::` in your code. The feature names are the same.
 
-If you aren't ready to rename, we have also published `temporal_rs` 0.3. It re-exports everything
+If you aren't ready to rename, we have also published `temporal_rs` 1.0. It re-exports everything
 from `temporal` and has the same features, but it is deprecated, so we recommend moving over when you
 can.
 
 The C and C++ bindings are still published as `temporal_capi`, but the names inside them have changed:
 
-|               | v0.2.6                      | v0.3                     |
+|               | v0.2.6                      | v1.0                     |
 | ------------- | --------------------------- | ------------------------ |
 | C symbols     | `temporal_rs_PlainDate_*`   | `temporal_PlainDate_*`   |
 | C++ namespace | `temporal_rs::`             | `temporal::`             |
@@ -159,7 +164,8 @@ If you'd like to get involved, take a look at our [open issues][issues] or come 
 
 [crate]: https://crates.io/crates/temporal
 [mdn]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal
-[compare]: https://github.com/boa-dev/temporal/compare/v0.2.6...v0.3.0
+[proposal]: https://github.com/tc39/proposal-temporal
+[compare]: https://github.com/boa-dev/temporal/compare/v0.2.6...v1.0.0
 [icu4x]: https://github.com/unicode-org/icu4x
 [diplomat]: https://github.com/rust-diplomat/diplomat
 [issues]: https://github.com/boa-dev/temporal/issues
