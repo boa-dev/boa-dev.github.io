@@ -95,22 +95,10 @@ Reading a field such as `hour` or `year` from a `ZonedDateTime` used to work out
 from scratch on every call. That value is now calculated once, when the `ZonedDateTime` is created.
 
 The trade-off is that creating a `ZonedDateTime` now does that work up front, so parsing, adding a duration
-and changing time zone are slower. Formatting as a string is also slower in this release:
-
-| Operation on a `ZonedDateTime`          | v0.2.6 | v0.3   |
-| --------------------------------------- | ------ | ------ |
-| Read seven fields (year to millisecond) | 284 ns | 6 ns   |
-| Read the year                           | 42 ns  | 1.6 ns |
-| Parse from a string                     | 351 ns | 420 ns |
-| Add a duration                          | 185 ns | 246 ns |
-| Change time zone                        | 37 ns  | 108 ns |
-| Format as a string                      | 207 ns | 264 ns |
+and changing time zone are slower. Formatting as a string is also slower in this release.
 
 Code that reads several fields from each value should be faster overall. Code that mostly creates values
 and reads few fields may be slower.
-
-_Average time per operation, measured with the repository's `zoned_date_time` benchmark on an AMD Ryzen 9
-7950X3D. Both versions include their own time zone data._
 
 ## Closer to the specification
 
