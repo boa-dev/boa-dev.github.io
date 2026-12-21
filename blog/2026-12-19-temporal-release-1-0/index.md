@@ -149,12 +149,12 @@ cargo update -p jiff-tzdb --precise 0.1.9
 
 Thank you to everyone who contributed code to this release:
 
-- [@conao3](https://github.com/conao3) (first contribution!)
 - [@jasonwilliams](https://github.com/jasonwilliams)
 - [@jedel1043](https://github.com/jedel1043)
 - [@Manishearth](https://github.com/Manishearth)
 - [@nekevss](https://github.com/nekevss)
 - [@riya-amemiya](https://github.com/riya-amemiya) (first contribution!)
+- [@conao3](https://github.com/conao3) (first contribution!)
 
 Thanks as well to everyone who reported issues and reviewed changes, and to the ICU4X and
 [Diplomat][diplomat] projects, which we build on.
