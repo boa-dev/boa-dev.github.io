@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkboajs_dev||=[]).push([[8121],{8070(s){s.exports=JSON.parse('{"tags":[{"label":"post","permalink":"/blog/tags/post","count":18},{"label":"internals","permalink":"/blog/tags/internals","count":1}]}')}}]);

@@ -2,11 +2,114 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://boajs.dev/blog</id>
     <title>Boa JS Blog</title>
-    <updated>2025-10-22T00:00:00.000Z</updated>
+    <updated>2026-12-21T00:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://boajs.dev/blog"/>
     <subtitle>Boa JS Blog</subtitle>
     <icon>https://boajs.dev/img/new_logo_yellow.svg</icon>
+    <entry>
+        <title type="html"><![CDATA[Temporal v1.0: temporal_rs is now temporal]]></title>
+        <id>https://boajs.dev/blog/2026/12/21/temporal-release-1-0</id>
+        <link href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0"/>
+        <updated>2026-12-21T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Temporal v1.0 is out, with a new crate name, UTF-16 parsing, faster ZonedDateTime getters and more accurate time zones]]></summary>
+        <content type="html"><![CDATA[<p>Version 1.0 of our Temporal library is out, and it has a new name: <code>temporal_rs</code> is now
+<a href="https://crates.io/crates/temporal" target="_blank" rel="noopener noreferrer" class=""><code>temporal</code></a>. The release also adds UTF-16 parsing, makes reading fields from a
+<code>ZonedDateTime</code> faster, and fixes a number of time zone bugs.</p>
+<p>If you're new here, <code>temporal</code> is a calendar and time zone aware date/time library for Rust, based
+on ECMAScript's <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal" target="_blank" rel="noopener noreferrer" class="">Temporal API</a>. It can be used from Rust directly, or embedded in a JavaScript
+engine through its C and C++ bindings. Today it powers Temporal in Chrome, Node.js, Boa and Kiesel, plus many other projects. Our <a class="" href="https://boajs.dev/blog/2025/09/24/temporal-release">first release post</a>
+covers the background and design.</p>
+<p>In that post, we said we would release 1.0 once Temporal was finished. The <a href="https://github.com/tc39/proposal-temporal" target="_blank" rel="noopener noreferrer" class="">proposal</a> is now
+complete and is due to be part of ECMAScript 2027. The library is also already used in production, and
+we're happy with the shape of its API. From now on, breaking changes to <code>temporal</code> will only come with a
+new major version.</p>
+<p>This post covers what has changed since v0.2.6. You can also read the <a href="https://github.com/boa-dev/temporal/compare/v0.2.6...v1.0.0" target="_blank" rel="noopener noreferrer" class="">full list of changes</a>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal_rs-is-now-temporal"><code>temporal_rs</code> is now <code>temporal</code><a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#temporal_rs-is-now-temporal" class="hash-link" aria-label="Direct link to temporal_rs-is-now-temporal" title="Direct link to temporal_rs-is-now-temporal" translate="no">​</a></h2>
+<p>To upgrade, change the dependency in your <code>Cargo.toml</code>:</p>
+<div class="language-diff codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-diff codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">- temporal_rs = "0.2"</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">+ temporal = "1.0"</span><br></div></code></pre></div></div>
+<p>Then replace <code>temporal_rs::</code> with <code>temporal::</code> in your code. The feature names are the same.</p>
+<p>If you aren't ready to rename, we have also published <code>temporal_rs</code> 1.0. It re-exports everything
+from <code>temporal</code> and has the same features, but it is deprecated, so we recommend moving over when you
+can.</p>
+<p>The C and C++ bindings are still published as <code>temporal_capi</code>, but the names inside them have changed:</p>
+<table><thead><tr><th></th><th>v0.2.6</th><th>v1.0</th></tr></thead><tbody><tr><td>C symbols</td><td><code>temporal_rs_PlainDate_*</code></td><td><code>temporal_PlainDate_*</code></td></tr><tr><td>C++ namespace</td><td><code>temporal_rs::</code></td><td><code>temporal::</code></td></tr><tr><td>C++ includes</td><td><code>temporal_rs/PlainDate.hpp</code></td><td><code>temporal/PlainDate.hpp</code></td></tr></tbody></table>
+<p>A special thank you to <a href="https://github.com/morugetsm" target="_blank" rel="noopener noreferrer" class="">@morugetsm</a>, who donated the <code>temporal</code> name on
+crates.io and made the rename possible.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="api-changes">API changes<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#api-changes" class="hash-link" aria-label="Direct link to API changes" title="Direct link to API changes" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="parsing-utf-16">Parsing UTF-16<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#parsing-utf-16" class="hash-link" aria-label="Direct link to Parsing UTF-16" title="Direct link to Parsing UTF-16" translate="no">​</a></h3>
+<p>JavaScript strings are often stored as UTF-16, which previously meant converting them before parsing.
+The main types now have a <code>from_utf16</code> method next to <code>from_utf8</code>:</p>
+<div class="language-rust codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-rust codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">use</span><span class="token plain"> </span><span class="token namespace" style="opacity:0.7">temporal</span><span class="token namespace punctuation" style="opacity:0.7;color:#393A34">::</span><span class="token class-name">PlainDate</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">let</span><span class="token plain"> source</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token class-name">Vec</span><span class="token operator" style="color:#393A34">&lt;</span><span class="token keyword" style="color:#00009f">u16</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">"2026-12-19[u-ca=hebrew]"</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">encode_utf16</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">collect</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">let</span><span class="token plain"> date </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token class-name">PlainDate</span><span class="token punctuation" style="color:#393A34">::</span><span class="token function" style="color:#d73a49">from_utf16</span><span class="token punctuation" style="color:#393A34">(</span><span class="token operator" style="color:#393A34">&amp;</span><span class="token plain">source</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">unwrap</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p><code>TimeZone</code> and <code>Calendar</code> have <code>try_from_utf16</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporalparser"><code>TemporalParser</code><a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#temporalparser" class="hash-link" aria-label="Direct link to temporalparser" title="Direct link to temporalparser" translate="no">​</a></h3>
+<p>The specification lets a JavaScript engine run user code between parsing a string and creating the
+final value, so engines need those to be separate steps. The new <code>TemporalParser</code> does this for both
+UTF-8 and UTF-16:</p>
+<div class="language-rust codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-rust codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">use</span><span class="token plain"> </span><span class="token namespace" style="opacity:0.7">temporal</span><span class="token namespace punctuation" style="opacity:0.7;color:#393A34">::</span><span class="token punctuation" style="color:#393A34">{</span><span class="token namespace" style="opacity:0.7">parsers</span><span class="token namespace punctuation" style="opacity:0.7;color:#393A34">::</span><span class="token class-name">TemporalParser</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token class-name">PlainDate</span><span class="token punctuation" style="color:#393A34">}</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">let</span><span class="token plain"> parsed </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token class-name">TemporalParser</span><span class="token punctuation" style="color:#393A34">::</span><span class="token function" style="color:#d73a49">from_utf8</span><span class="token punctuation" style="color:#393A34">(</span><span class="token string" style="color:#e3116c">b"2026-12-19[u-ca=hebrew]"</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">parse_date</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">unwrap</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">// An engine would read its options here.</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">let</span><span class="token plain"> date </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token class-name">PlainDate</span><span class="token punctuation" style="color:#393A34">::</span><span class="token function" style="color:#d73a49">from_parsed</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">parsed</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">.</span><span class="token function" style="color:#d73a49">unwrap</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="time-zone-names-from-icu4x">Time zone names from ICU4X<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#time-zone-names-from-icu4x" class="hash-link" aria-label="Direct link to Time zone names from ICU4X" title="Direct link to Time zone names from ICU4X" translate="no">​</a></h3>
+<p><code>timezone_provider</code> has a new <code>icu4x_normalizer</code> feature, which looks up time zone names using
+<a href="https://github.com/unicode-org/icu4x" target="_blank" rel="noopener noreferrer" class="">ICU4X</a> data instead of the data built into our crate. Engines that already ship ICU4X can then
+update their time zone data without waiting for a release from us. In <code>temporal_capi</code>, the feature is
+called <code>zoneinfo64_with_icu4x_normalizer</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="other-changes-to-know-about">Other changes to know about<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#other-changes-to-know-about" class="hash-link" aria-label="Direct link to Other changes to know about" title="Direct link to Other changes to know about" translate="no">​</a></h3>
+<ul>
+<li class="">The minimum supported Rust version is now 1.95 (previously 1.86).</li>
+<li class=""><code>parsed_intermediates</code> is deprecated. Its types are now in <code>parsers::intermediates</code>.</li>
+<li class=""><code>parsers::parse_allowed_calendar_formats</code> has been removed. <code>TemporalParser::parse_calendar_identifier</code>
+is the closest replacement.</li>
+<li class="">The date calculations shared by our crates now live in a new crate, <code>temporal_utils</code>.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="performance">Performance<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#performance" class="hash-link" aria-label="Direct link to Performance" title="Direct link to Performance" translate="no">​</a></h2>
+<p>Reading a field such as <code>hour</code> or <code>year</code> from a <code>ZonedDateTime</code> used to work out the local date and time
+from scratch on every call. That value is now calculated once, when the <code>ZonedDateTime</code> is created.</p>
+<p>The trade-off is that creating a <code>ZonedDateTime</code> now does that work up front, so parsing, adding a duration
+and changing time zone are slower. Formatting as a string is also slower in this release.</p>
+<p>Code that reads several fields from each value should be faster overall. Code that mostly creates values
+and reads few fields may be slower.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="closer-to-the-specification">Closer to the specification<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#closer-to-the-specification" class="hash-link" aria-label="Direct link to Closer to the specification" title="Direct link to Closer to the specification" translate="no">​</a></h2>
+<p>Some inputs now give a different result:</p>
+<ul>
+<li class=""><strong>Changing a field on a <code>ZonedDateTime</code>:</strong> <code>with</code> now defaults to <code>prefer</code> for the offset, as the
+specification requires. Changing <code>2024-03-01T12:00:00-05:00[America/New_York]</code> to June used to return
+an error, and now gives <code>2024-06-01T12:00:00-04:00[America/New_York]</code>.</li>
+<li class=""><strong>Very large durations:</strong> <code>PT18446744073709551615S</code> used to overflow and parse as minus one second. It
+is now an error.</li>
+<li class=""><strong>The <code>islamic</code> calendar:</strong> strings with <code>[u-ca=islamic]</code> are now rejected. Use a specific calendar,
+such as <code>islamic-civil</code>.</li>
+<li class=""><strong>Time zone strings:</strong> <code>12:00Z</code> is no longer accepted as a time zone, and neither is a date-time string
+with more than nine fractional second digits.</li>
+</ul>
+<p>We also fixed rounding in non-ISO calendars near the edge of the supported date range, and
+<code>epoch_ms_for_utc</code> in the C API being a millisecond late for some dates before 1970.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="time-zones">Time zones<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#time-zones" class="hash-link" aria-label="Direct link to Time zones" title="Direct link to Time zones" translate="no">​</a></h2>
+<p>The built-in time zone data moves from the 2025c release of the IANA database to 2026e, the same version
+used by ICU4X 2.4.</p>
+<p>We also fixed several bugs in how daylight saving rules are applied to dates beyond the transitions
+listed in the data. These affected weeks when the clocks change, and zones that change at or around
+midnight, such as <code>Africa/Cairo</code> and <code>America/Santiago</code>.</p>
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>note</div><div class="admonitionContent_BuS1"><p>With the default <code>compiled_data</code> feature, transitions come from the <code>jiff-tzdb</code> crate, and Cargo may pick
+a version with newer data than 2026e. If you need time zone data that matches ICU4X 2.4 exactly, run:</p><div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">cargo update -p jiff-tzdb --precise 0.1.9</span><br></div></code></pre></div></div></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="thank-you">Thank you<a href="https://boajs.dev/blog/2026/12/21/temporal-release-1-0#thank-you" class="hash-link" aria-label="Direct link to Thank you" title="Direct link to Thank you" translate="no">​</a></h2>
+<p>Thank you to everyone who contributed code to this release:</p>
+<ul>
+<li class=""><a href="https://github.com/Manishearth" target="_blank" rel="noopener noreferrer" class="">@Manishearth</a></li>
+<li class=""><a href="https://github.com/nekevss" target="_blank" rel="noopener noreferrer" class="">@nekevss</a></li>
+<li class=""><a href="https://github.com/jasonwilliams" target="_blank" rel="noopener noreferrer" class="">@jasonwilliams</a></li>
+<li class=""><a href="https://github.com/jedel1043" target="_blank" rel="noopener noreferrer" class="">@jedel1043</a></li>
+<li class=""><a href="https://github.com/riya-amemiya" target="_blank" rel="noopener noreferrer" class="">@riya-amemiya</a> (first contribution!)</li>
+<li class=""><a href="https://github.com/conao3" target="_blank" rel="noopener noreferrer" class="">@conao3</a> (first contribution!)</li>
+</ul>
+<p>Thanks as well to everyone who reported issues and reviewed changes, and to the ICU4X and
+<a href="https://github.com/rust-diplomat/diplomat" target="_blank" rel="noopener noreferrer" class="">Diplomat</a> projects, which we build on.</p>
+<p>If you'd like to get involved, take a look at our <a href="https://github.com/boa-dev/temporal/issues" target="_blank" rel="noopener noreferrer" class="">open issues</a> or come and say hello on
+<a href="https://matrix.to/#/#boa:matrix.org" target="_blank" rel="noopener noreferrer" class="">Matrix</a>.</p>]]></content>
+        <author>
+            <name>Temporal Developers</name>
+            <uri>https://github.com/boa-dev/temporal#core-maintainers</uri>
+        </author>
+        <category label="post" term="post"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Boa release v0.21]]></title>
         <id>https://boajs.dev/blog/2025/10/22/boa-release-21</id>
@@ -631,8 +734,8 @@ comparison GitHub <a href="https://github.com/boa-dev/criterion-compare-action" 
 <p>We are also looking to improve the documentation of the engine, both for developers of the engine
 itself and for users of the engine. Feel free to contact us in <a href="https://matrix.to/#/#boa:matrix.org" target="_blank" rel="noopener noreferrer" class="">Matrix</a>.</p>]]></content>
         <author>
-            <name>Temporal_rs Developers</name>
-            <uri>https://github.com/boa-dev/temporal</uri>
+            <name>Temporal Developers</name>
+            <uri>https://github.com/boa-dev/temporal#core-maintainers</uri>
         </author>
         <category label="post" term="post"/>
     </entry>
@@ -1903,74 +2006,6 @@ structure and back really easily:</p>
 ECMAScript specification, adding new functionality / APIs or enhancing performance, we would love
 to get new contributors on board! We are also looking for financial contributors, so feel free to
 join our <a href="https://opencollective.com/boa" target="_blank" rel="noopener noreferrer" class="">OpenCollective</a>.</p>]]></content>
-        <author>
-            <name>Boa Developers</name>
-            <uri>https://github.com/boa-dev</uri>
-        </author>
-        <category label="post" term="post"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Boa release v0.16]]></title>
-        <id>https://boajs.dev/blog/2022/09/25/boa-release-16</id>
-        <link href="https://boajs.dev/blog/2022/09/25/boa-release-16"/>
-        <updated>2022-09-25T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Summary]]></summary>
-        <content type="html"><![CDATA[<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="summary">Summary<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#summary" class="hash-link" aria-label="Direct link to Summary" title="Direct link to Summary" translate="no">​</a></h2>
-<p>Boa v0.16 is now available! After around 3 months of development, we are very happy to present you the newest release of
-the Boa JavaScript engine. Boa makes it easy to embed a JS engine in your projects, and you can even use it from
-WebAssembly. See the <a class="" href="https://boajs.dev/about">about</a> page for more info.</p>
-<p>Boa currently supports part of the JavaScript language. In this release, our conformance has grown from 62.29% to 74.53%
-in the official ECMAScript Test Suite (Test262). The engine now passes 68,612 tests, coming from 56,372 in Boa 0.15
-(21.7% increase), and we have closed 9 issues and merged 59 pull requests. You can check the full list of changes
-<a href="https://github.com/boa-dev/boa/blob/v0.16/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="">here</a>, and the full information on conformance
-<a class="" href="https://boajs.dev/conformance">here</a>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="new-ecmascript-features">New ECMAScript features<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#new-ecmascript-features" class="hash-link" aria-label="Direct link to New ECMAScript features" title="Direct link to New ECMAScript features" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="support-for-promises">Support for Promises<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#support-for-promises" class="hash-link" aria-label="Direct link to Support for Promises" title="Direct link to Support for Promises" translate="no">​</a></h3>
-<p>With this new release Boa ships support for ECMAScript Promises. All tests in the 262 test suite <code>built-ins/Promise</code> pass.
-Promises enable asynchronous operations to be executed via an internal job queue. Starting with our work on Promises,
-we have stopped ignoring the 262 tests that are flagged as <code>async</code>. We also have enabled our 262 test runner to work
-with asynchronous tests. We would like to thank <a href="https://github.com/aaronmunsters" target="_blank" rel="noopener noreferrer" class="">@aaronmunsters</a> for proposing
-the initial PR for Promises (<a href="https://github.com/boa-dev/boa/pull/1923" target="_blank" rel="noopener noreferrer" class="">#1923</a>) that we then could expand on.</p>
-<div class="language-javascript codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-javascript codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic">// This program will print:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//    1. End of synchronous execution.</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//    2. The Promise has been resolved.</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">let</span><span class="token plain"> promise </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token known-class-name class-name">Promise</span><span class="token punctuation" style="color:#393A34">.</span><span class="token method function property-access" style="color:#d73a49">resolve</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">promise</span><span class="token punctuation" style="color:#393A34">.</span><span class="token method function property-access" style="color:#d73a49">then</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token arrow operator" style="color:#393A34">=&gt;</span><span class="token plain"> </span><span class="token console class-name">console</span><span class="token punctuation" style="color:#393A34">.</span><span class="token method function property-access" style="color:#d73a49">log</span><span class="token punctuation" style="color:#393A34">(</span><span class="token string" style="color:#e3116c">"2. The Promise has been resolved."</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token console class-name">console</span><span class="token punctuation" style="color:#393A34">.</span><span class="token method function property-access" style="color:#d73a49">log</span><span class="token punctuation" style="color:#393A34">(</span><span class="token string" style="color:#e3116c">"1. End of synchronous execution."</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="support-for-asyncawait">Support for Async/Await<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#support-for-asyncawait" class="hash-link" aria-label="Direct link to Support for Async/Await" title="Direct link to Support for Async/Await" translate="no">​</a></h3>
-<p>The implementation of Promises has enabled us to implement async functions and the await keyword. The async/await syntax
-makes it easier to use Promises within javascript. We have implemented async functions, async generators,
-<code>for await...of</code> loops and the <code>await</code> keyword. While not all tests pass for these features yet, the basic functionality
-should work.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="densepacked-javascript-arrays">Dense/Packed JavaScript Arrays<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#densepacked-javascript-arrays" class="hash-link" aria-label="Direct link to Dense/Packed JavaScript Arrays" title="Direct link to Dense/Packed JavaScript Arrays" translate="no">​</a></h2>
-<p>JavaScript Arrays are regular objects whose values are stored as indexed properties. Because arrays have no fixed
-length, values can be assigned to any possible index without any of the previous indices being used. Due to this
-behavior indexed properties are stored in a map instead of in a vector, as the vector would allocate a lot of unused
-memory if a high index is used. We have implemented an optimization to make it possible to use optimized vector storage
-for array values, as long as indices are not assigned out of order. This has improved the performance of arrays around
-<strong>45%</strong> for arrays without empty slots. To learn more about this optimization take a look at the PR
-<a href="https://github.com/boa-dev/boa/pull/2167" target="_blank" rel="noopener noreferrer" class="">#2167</a>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="support-for-uri-encoding-and-decoding-functions">Support for URI encoding and decoding functions<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#support-for-uri-encoding-and-decoding-functions" class="hash-link" aria-label="Direct link to Support for URI encoding and decoding functions" title="Direct link to Support for URI encoding and decoding functions" translate="no">​</a></h2>
-<p>This version for Boa ships with support for the built-in URI encoding and decoding functions <code>encodeURI</code>, <code>decodeURI</code>,
-<code>encodeURIComponent</code> and <code>decodeURIComponent</code>. With the exception of UTF-16 related test, all test in the relevant 262
-test suites pass for these functions.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-can-you-contribute-to-boa">How can you contribute to Boa?<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#how-can-you-contribute-to-boa" class="hash-link" aria-label="Direct link to How can you contribute to Boa?" title="Direct link to How can you contribute to Boa?" translate="no">​</a></h2>
-<p>In March, Boa opened financial contributions on its <a href="https://opencollective.com/boa" target="_blank" rel="noopener noreferrer" class="">OpenCollective page</a>.
-If financial contribution is not your strength, you can contribute by asking to be assigned to one of our
-<a href="https://github.com/boa-dev/boa/issues?q=is%3Aopen+is%3Aissue+no%3Aassignee" target="_blank" rel="noopener noreferrer" class="">open issues</a>, and asking for mentoring if you
-don't know your way around the engine. Our <a href="https://github.com/boa-dev/boa/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="">contribution guide</a>
-should help you here. If you are more used to working with JavaScript or frontend web development, we also
-welcome help to improve our web presence, either in <a href="https://github.com/boa-dev/boa-dev.github.io" target="_blank" rel="noopener noreferrer" class="">our website</a>, or in
-our <a href="https://github.com/boa-dev/boa/issues/820" target="_blank" rel="noopener noreferrer" class="">testing representation</a> page or benchmarks page. You can also contribute to
-our Criterion benchmark comparison GitHub <a href="https://github.com/boa-dev/criterion-compare-action" target="_blank" rel="noopener noreferrer" class="">action</a>.</p>
-<p>We are also looking to improve the documentation of the engine, both for developers of the engine itself and for users of the
-engine. Feel free to contact us in <a href="https://discord.gg/tUFFk9Y" target="_blank" rel="noopener noreferrer" class="">Discord</a>.</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="thank-you">Thank You<a href="https://boajs.dev/blog/2022/09/25/boa-release-16#thank-you" class="hash-link" aria-label="Direct link to Thank You" title="Direct link to Thank You" translate="no">​</a></h3>
-<p>Last but certainly not least, a big <strong>Thank You</strong> to
-<a href="https://github.com/boa-dev/boa/graphs/contributors?from=2022-06-11&amp;to=2022-09-25&amp;type=c" target="_blank" rel="noopener noreferrer" class="">all the contributors</a>
-of this Boa release. We would like to particularly thank our new contributors:</p>
-<ul>
-<li class=""><a href="https://github.com/CYBAI" target="_blank" rel="noopener noreferrer" class="">@CYBAI</a> who made their first contribution in <a href="https://github.com/boa-dev/boa/pull/2108" target="_blank" rel="noopener noreferrer" class="">#2108</a></li>
-<li class=""><a href="https://github.com/udhaykumarbala" target="_blank" rel="noopener noreferrer" class="">@udhaykumarbala</a> who made their first contribution in <a href="https://github.com/boa-dev/boa/pull/2245" target="_blank" rel="noopener noreferrer" class="">#2245</a></li>
-<li class=""><a href="https://github.com/tunz" target="_blank" rel="noopener noreferrer" class="">@tunz</a> who made their first contribution in <a href="https://github.com/boa-dev/boa/pull/2261" target="_blank" rel="noopener noreferrer" class="">#2261</a></li>
-<li class=""><a href="https://github.com/anuvratsingh" target="_blank" rel="noopener noreferrer" class="">@anuvratsingh</a> who made their first contribution in <a href="https://github.com/boa-dev/boa/pull/2162" target="_blank" rel="noopener noreferrer" class="">#2162</a></li>
-<li class=""><a href="https://github.com/creampnx-x" target="_blank" rel="noopener noreferrer" class="">@creampnx-x</a> who made their first contribution in <a href="https://github.com/boa-dev/boa/pull/2274" target="_blank" rel="noopener noreferrer" class="">#2274</a></li>
-</ul>]]></content>
         <author>
             <name>Boa Developers</name>
             <uri>https://github.com/boa-dev</uri>

@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkboajs_dev||=[]).push([[3327],{3327(e,a,s){s.d(a,{createPacketServices:()=>c.$});var c=s(3263);s(4954)}}]);

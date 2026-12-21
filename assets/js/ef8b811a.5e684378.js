@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkboajs_dev||=[]).push([[8947],{6600(e){e.exports=JSON.parse('{"authors":[{"name":"Boa Developers","url":"https://github.com/boa-dev","key":"boa-dev","page":null,"count":16},{"name":"Temporal Developers","url":"https://github.com/boa-dev/temporal#core-maintainers","key":"temporal-dev","page":null,"count":2}]}')}}]);

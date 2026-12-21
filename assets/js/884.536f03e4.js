@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkboajs_dev||=[]).push([[884],{884(e,a,s){s.d(a,{createTreemapServices:()=>r.d});var r=s(6527);s(4954)}}]);

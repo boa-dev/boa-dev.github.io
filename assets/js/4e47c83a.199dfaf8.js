@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkboajs_dev||=[]).push([[1268],{2847(t){t.exports=JSON.parse('{"tag":{"label":"post","permalink":"/blog/tags/post","allTagsPath":"/blog/tags","count":18,"unlisted":false},"listMetadata":{"permalink":"/blog/tags/post","page":1,"postsPerPage":18,"totalPages":1,"totalCount":18,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
