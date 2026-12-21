@@ -149,10 +149,10 @@ cargo update -p jiff-tzdb --precise 0.1.9
 
 Thank you to everyone who contributed code to this release:
 
-- [@jasonwilliams](https://github.com/jasonwilliams)
-- [@jedel1043](https://github.com/jedel1043)
 - [@Manishearth](https://github.com/Manishearth)
 - [@nekevss](https://github.com/nekevss)
+- [@jasonwilliams](https://github.com/jasonwilliams)
+- [@jedel1043](https://github.com/jedel1043)
 - [@riya-amemiya](https://github.com/riya-amemiya) (first contribution!)
 - [@conao3](https://github.com/conao3) (first contribution!)
 
