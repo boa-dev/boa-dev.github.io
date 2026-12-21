@@ -12,7 +12,7 @@ Version 1.0 of our Temporal library is out, and it has a new name: `temporal_rs`
 
 If you're new here, `temporal` is a calendar and time zone aware date/time library for Rust, based
 on ECMAScript's [Temporal API][mdn]. It can be used from Rust directly, or embedded in a JavaScript
-engine through its C and C++ bindings. Our [first release post](../2025-09-24-temporal-release/index.md)
+engine through its C and C++ bindings. Today it powers Temporal in Chrome, Node.js, Boa and Kiesel. Our [first release post](../2025-09-24-temporal-release/index.md)
 covers the background and design.
 
 In that post, we said we would release 1.0 once Temporal was finished. The [proposal][proposal] is now
