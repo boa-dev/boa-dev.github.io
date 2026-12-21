@@ -2,5 +2,5 @@ boa-dev:
   name: Boa Developers
   url: https://github.com/boa-dev
 temporal-dev:
-  name: Temporal_rs Developers
-  url: https://github.com/boa-dev/temporal
+  name: Temporal Developers
+  url: https://github.com/boa-dev/temporal#core-maintainers
